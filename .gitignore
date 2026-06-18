@@ -1,0 +1,10 @@
+.DS_Store
+.debug-screens/
+.hyperframes/
+.waveform-cache/
+snapshots/
+node_modules/
+npm-debug.log*
+
+# Render outputs are reproducible from source.
+renders/*

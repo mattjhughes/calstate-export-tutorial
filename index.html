@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalState Export Data Tutorial</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #ffffff;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+      }
+
+      #calstate-export {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 16% 18%, rgba(201, 18, 53, 0.12), rgba(201, 18, 53, 0) 30%),
+          radial-gradient(circle at 78% 74%, rgba(201, 18, 53, 0.1), rgba(201, 18, 53, 0) 34%),
+          linear-gradient(135deg, #ffffff 0%, #fff8f9 48%, #ffffff 100%);
+        color: #191919;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 12% 16%, rgba(201, 18, 53, 0.1), rgba(201, 18, 53, 0) 32%),
+          linear-gradient(135deg, #ffffff 0%, #fff7f8 54%, #ffffff 100%);
+      }
+
+      #intro-scene {
+        z-index: 20;
+        background: #ffffff;
+        overflow: hidden;
+      }
+
+      .intro-logo-wrap {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 760px;
+        transform-origin: center;
+      }
+
+      .intro-logo {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .intro-red-field {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 760px;
+        height: 760px;
+        overflow: visible;
+        transform-origin: 11.55% 49.19%;
+        opacity: 0;
+      }
+
+      .intro-word,
+      .intro-final,
+      .intro-how {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        color: #ffffff;
+        font-weight: 950;
+        letter-spacing: 0;
+        text-align: center;
+        transform: translate(-50%, -50%);
+      }
+
+      .intro-word {
+        font-size: 128px;
+        line-height: 1;
+        white-space: nowrap;
+        opacity: 0;
+      }
+
+      .intro-final {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+        width: 1320px;
+        font-size: 76px;
+        line-height: 1.08;
+        opacity: 0;
+      }
+
+      .intro-final span:not(.chatgpt-badge) {
+        display: block;
+        max-width: 980px;
+      }
+
+      .intro-how {
+        top: 63%;
+        font-size: 112px;
+        line-height: 1;
+        opacity: 0;
+      }
+
+      .intro-icon {
+        position: absolute;
+        left: 50%;
+        top: calc(50% - 118px);
+        width: 138px;
+        height: 118px;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+      }
+
+      .grad-cap {
+        width: 195px;
+        height: 195px;
+      }
+
+      .grad-cap img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        filter: brightness(0) invert(1);
+      }
+
+      .bridge-icon {
+        width: 286px;
+        height: 161px;
+      }
+
+      .bridge-icon img,
+      .move-arrow img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        filter: brightness(0) invert(1);
+      }
+
+      .move-arrow {
+        width: 218px;
+        height: 185px;
+      }
+
+      .moving-box {
+        position: relative;
+        width: 246px;
+        height: 231px;
+        flex: 0 0 231px;
+      }
+
+      .suitcase-icon {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        filter: brightness(0) invert(1);
+      }
+
+      .chatgpt-badge {
+        position: absolute;
+        left: 50%;
+        top: 55%;
+        width: 82px;
+        height: 82px;
+        display: grid;
+        place-items: center;
+        background: #e31837;
+        transform: translate(-50%, -50%);
+        -webkit-mask: url("assets/openai-brands-solid-full.svg") center / contain no-repeat;
+        mask: url("assets/openai-brands-solid-full.svg") center / contain no-repeat;
+      }
+
+      .chatgpt-badge img {
+        display: none;
+      }
+
+      #scene-1 {
+        z-index: 1;
+      }
+
+      #scene-2 {
+        z-index: 2;
+        opacity: 0;
+      }
+
+      #scene-3 {
+        z-index: 3;
+        opacity: 0;
+      }
+
+      #scene-4 {
+        z-index: 4;
+        opacity: 0;
+      }
+
+      #scene-5 {
+        z-index: 5;
+        opacity: 0;
+      }
+
+      #scene-6 {
+        z-index: 6;
+        opacity: 0;
+      }
+
+      #outro-scene {
+        z-index: 7;
+        opacity: 0;
+        background: #c91235;
+      }
+
+      .outro-title {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        color: #ffffff;
+        font-size: 132px;
+        line-height: 0.94;
+        font-weight: 950;
+        letter-spacing: 0;
+        text-align: center;
+      }
+
+      .scene-content {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        padding: 86px 112px 124px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 34px;
+      }
+
+      .top-rule,
+      .side-rule,
+      .red-wipe {
+        position: absolute;
+        background: #c91235;
+        pointer-events: none;
+      }
+
+      .top-rule {
+        left: 0;
+        top: 54px;
+        width: 100%;
+        height: 5px;
+        transform-origin: left center;
+        display: none;
+      }
+
+      .side-rule {
+        left: 68px;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        transform-origin: top center;
+        display: none;
+      }
+
+      .brand-mark {
+        position: absolute;
+        top: 84px;
+        left: 112px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: #c91235;
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0;
+        display: none;
+      }
+
+      .brand-block {
+        position: relative;
+        width: 34px;
+        height: 34px;
+        border: 4px solid #c91235;
+        border-radius: 50%;
+        background: #ffffff;
+        box-sizing: border-box;
+      }
+
+      .brand-block::before,
+      .brand-block::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 22px;
+        height: 10px;
+        border: 4px solid #c91235;
+        border-radius: 999px;
+        transform: translate(-50%, -50%) rotate(30deg);
+        box-sizing: border-box;
+      }
+
+      .brand-block::after {
+        transform: translate(-50%, -50%) rotate(-30deg);
+      }
+
+      .workspace-shell {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 420px;
+        height: 1080px;
+        border-right: 4px solid #d1d3d4;
+        background: linear-gradient(180deg, #ffffff 0%, #fff2f4 48%, #ffffff 100%);
+        display: none;
+      }
+
+      .account-chip {
+        position: absolute;
+        left: 116px;
+        bottom: 92px;
+        width: 68px;
+        height: 68px;
+        border: 4px solid #c91235;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #ffffff, #ffe8ed);
+        box-shadow: 0 18px 42px rgba(201, 18, 53, 0.18);
+        display: none;
+      }
+
+      .account-gem,
+      .menu-gem {
+        position: absolute;
+        inset: 15px;
+        transform: rotate(45deg);
+        background:
+          linear-gradient(90deg, rgba(201, 18, 53, 0.18) 0 25%, transparent 25% 50%, rgba(201, 18, 53, 0.22) 50% 75%, transparent 75%),
+          #fff5f6;
+        border: 4px solid #c91235;
+        border-radius: 12px;
+      }
+
+      .profile-menu {
+        position: absolute;
+        left: 132px;
+        bottom: 192px;
+        width: 650px;
+        padding: 36px 42px;
+        box-sizing: border-box;
+        background:
+          linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 244, 246, 0.96) 100%);
+        border: 5px solid #c91235;
+        border-radius: 28px;
+        box-shadow: 0 30px 82px rgba(201, 18, 53, 0.16);
+      }
+
+      .profile-header {
+        display: grid;
+        grid-template-columns: 62px 1fr 28px;
+        gap: 24px;
+        align-items: center;
+        min-height: 112px;
+        padding-bottom: 30px;
+        border-bottom: 0;
+      }
+
+      .menu-gem {
+        position: relative;
+        inset: auto;
+        width: 44px;
+        height: 44px;
+        transform: none;
+        border-radius: 50%;
+      }
+
+      .workspace-title {
+        font-size: 34px;
+        font-weight: 900;
+        line-height: 1.05;
+      }
+
+      .workspace-subtitle {
+        margin-top: 6px;
+        color: #808285;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .chevron {
+        width: 18px;
+        height: 18px;
+        border-right: 4px solid #c91235;
+        border-bottom: 4px solid #c91235;
+        transform: rotate(-45deg);
+      }
+
+      .menu-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-top: 22px;
+      }
+
+      .menu-row,
+      .nav-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        height: 70px;
+        color: #191919;
+        font-size: 31px;
+        font-weight: 820;
+      }
+
+      .menu-row.settings {
+        color: #c91235;
+        margin-left: -14px;
+        padding-left: 14px;
+        border-radius: 16px;
+        background: linear-gradient(90deg, rgba(201, 18, 53, 0.15), rgba(201, 18, 53, 0.04));
+        box-shadow: inset 7px 0 0 #c91235;
+      }
+
+      .menu-row.settings .icon,
+      .nav-row.active .icon {
+        border-color: #c91235;
+      }
+
+      .divider {
+        height: 4px;
+        margin: 12px 0;
+        background: #d1d3d4;
+        display: none;
+      }
+
+      .icon {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        border: 4px solid #191919;
+        box-sizing: border-box;
+      }
+
+      .icon.gear {
+        border-radius: 50%;
+        position: relative;
+      }
+
+      .icon.gear::before,
+      .icon.gear::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 44px;
+        height: 6px;
+        background: currentColor;
+        transform: translate(-50%, -50%);
+      }
+
+      .icon.gear::after {
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+
+      .icon.stack {
+        border-radius: 8px;
+        position: relative;
+      }
+
+      .icon.stack::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-top: 3px solid currentColor;
+        border-bottom: 3px solid currentColor;
+      }
+
+      .icon.data {
+        border-radius: 6px;
+        position: relative;
+      }
+
+      .icon.data::before,
+      .icon.data::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        height: 7px;
+        border: 3px solid currentColor;
+        border-radius: 50%;
+      }
+
+      .icon.data::before {
+        top: 4px;
+      }
+
+      .icon.data::after {
+        bottom: 4px;
+      }
+
+      .icon.circle {
+        border-radius: 50%;
+      }
+
+      .app-window {
+        position: absolute;
+        left: 214px;
+        top: 80px;
+        width: 1500px;
+        height: 874px;
+        background:
+          linear-gradient(145deg, #ffffff 0%, #fff6f7 100%);
+        border: 5px solid #c91235;
+        border-radius: 30px;
+        box-shadow: 0 34px 94px rgba(201, 18, 53, 0.16);
+      }
+
+      .modal-sidebar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 430px;
+        height: 100%;
+        padding: 48px 34px;
+        box-sizing: border-box;
+        background: linear-gradient(180deg, #ffffff 0%, #fff1f3 100%);
+        border-right: 4px solid #d1d3d4;
+      }
+
+      .close-button {
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+        border: 4px solid #c91235;
+        border-radius: 18px;
+        color: #c91235;
+        font-size: 46px;
+        line-height: 1;
+        margin-bottom: 44px;
+      }
+
+      .nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .nav-row {
+        height: 62px;
+        padding: 0 18px;
+        font-size: 28px;
+        color: #191919;
+      }
+
+      .nav-row.active {
+        color: #c91235;
+        background: rgba(201, 18, 53, 0.08);
+        border-left: 10px solid #c91235;
+        border-radius: 14px;
+      }
+
+      .modal-main {
+        position: absolute;
+        left: 430px;
+        top: 0;
+        right: 0;
+        height: 100%;
+        padding: 48px 44px;
+        box-sizing: border-box;
+      }
+
+      .panel-title {
+        color: #c91235;
+        font-size: 46px;
+        font-weight: 900;
+        margin: 0 0 44px;
+      }
+
+      .settings-row {
+        height: 84px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        border-top: 3px solid #d1d3d4;
+        font-size: 27px;
+        font-weight: 820;
+      }
+
+      .settings-row:last-child {
+        border-bottom: 3px solid #d1d3d4;
+      }
+
+      .value {
+        color: #808285;
+        font-weight: 760;
+      }
+
+      .button {
+        height: 64px;
+        min-width: 136px;
+        padding: 0 32px;
+        display: inline-grid;
+        place-items: center;
+        color: #c91235;
+        background: #ffffff;
+        border: 4px solid #c91235;
+        border-radius: 16px;
+        font-size: 28px;
+        font-weight: 900;
+      }
+
+      .button.red {
+        color: #c91235;
+        background: #ffffff;
+        box-shadow: inset 0 0 0 3px #c91235;
+      }
+
+      .export-row {
+        color: #c91235;
+        background: linear-gradient(90deg, rgba(201, 18, 53, 0.1), rgba(201, 18, 53, 0.025));
+      }
+
+      .dialog-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(25, 25, 25, 0.14);
+        backdrop-filter: blur(6px);
+      }
+
+      .confirm-dialog {
+        position: absolute;
+        left: 522px;
+        top: 248px;
+        width: 876px;
+        padding: 52px;
+        box-sizing: border-box;
+        background: linear-gradient(145deg, #ffffff 0%, #fff3f5 100%);
+        border: 5px solid #c91235;
+        border-radius: 28px;
+        box-shadow: 0 34px 92px rgba(201, 18, 53, 0.2);
+      }
+
+      .dialog-title {
+        margin: 0 0 26px;
+        color: #c91235;
+        font-size: 54px;
+        line-height: 1;
+        font-weight: 900;
+      }
+
+      .dialog-copy {
+        margin: 0;
+        max-width: 720px;
+        color: #191919;
+        font-size: 29px;
+        line-height: 1.34;
+        font-weight: 650;
+      }
+
+      .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 20px;
+        margin-top: 46px;
+      }
+
+      .login-card {
+        position: absolute;
+        left: 520px;
+        top: 202px;
+        width: 880px;
+        padding: 54px;
+        box-sizing: border-box;
+        background: linear-gradient(145deg, #ffffff 0%, #fff2f5 100%);
+        border: 5px solid #c91235;
+        border-radius: 30px;
+        box-shadow: 0 34px 92px rgba(201, 18, 53, 0.2);
+      }
+
+      .login-title {
+        margin: 0 0 18px;
+        color: #c91235;
+        font-size: 54px;
+        line-height: 1;
+        font-weight: 900;
+      }
+
+      .login-copy {
+        margin: 0 0 38px;
+        max-width: 700px;
+        color: #191919;
+        font-size: 30px;
+        line-height: 1.28;
+        font-weight: 700;
+      }
+
+      .login-field {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        margin-bottom: 22px;
+        border: 4px solid #d1d3d4;
+        border-radius: 18px;
+        background: #ffffff;
+        color: #808285;
+        font-size: 28px;
+        font-weight: 800;
+      }
+
+      .login-field.password {
+        color: #191919;
+        letter-spacing: 8px;
+      }
+
+      .login-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 20px;
+        margin-top: 34px;
+      }
+
+      .assurance-dialog {
+        position: absolute;
+        left: 360px;
+        top: 166px;
+        width: 1200px;
+        padding: 50px 54px;
+        box-sizing: border-box;
+        background: linear-gradient(145deg, #ffffff 0%, #fff3f5 100%);
+        border: 5px solid #c91235;
+        border-radius: 30px;
+        box-shadow: 0 34px 92px rgba(201, 18, 53, 0.2);
+      }
+
+      .assurance-title {
+        margin: 0 0 34px;
+        color: #c91235;
+        font-size: 48px;
+        line-height: 1.05;
+        font-weight: 900;
+      }
+
+      .assurance-list {
+        margin: 0;
+        padding-left: 30px;
+        color: #191919;
+        font-size: 28px;
+        line-height: 1.36;
+        font-weight: 700;
+      }
+
+      .assurance-list li {
+        margin-bottom: 12px;
+      }
+
+      .assurance-note {
+        margin: 30px 0 0;
+        color: #191919;
+        font-size: 28px;
+        line-height: 1.25;
+        font-weight: 800;
+      }
+
+      .success-card {
+        position: absolute;
+        left: 472px;
+        top: 258px;
+        width: 976px;
+        min-height: 470px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        padding: 60px;
+        box-sizing: border-box;
+        text-align: center;
+        background: linear-gradient(145deg, #ffffff 0%, #fff2f5 100%);
+        border: 5px solid #c91235;
+        border-radius: 34px;
+        box-shadow: 0 34px 92px rgba(201, 18, 53, 0.18);
+        overflow: hidden;
+      }
+
+      .success-state {
+        position: absolute;
+        inset: 60px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        text-align: center;
+      }
+
+      .checkmark {
+        width: 132px;
+        height: 132px;
+        display: grid;
+        place-items: center;
+        border: 6px solid #c91235;
+        border-radius: 50%;
+        color: #c91235;
+        font-size: 86px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .success-title {
+        margin: 0;
+        color: #c91235;
+        font-size: 60px;
+        line-height: 1;
+        font-weight: 900;
+      }
+
+      .success-copy {
+        margin: 0;
+        max-width: 700px;
+        color: #191919;
+        font-size: 30px;
+        line-height: 1.28;
+        font-weight: 700;
+      }
+
+      .success-sequence {
+        position: absolute;
+        inset: 60px;
+      }
+
+      .success-message {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        color: #191919;
+        font-size: 54px;
+        line-height: 1.06;
+        font-weight: 900;
+        text-align: center;
+        opacity: 0;
+      }
+
+      .success-message span {
+        max-width: 720px;
+      }
+
+      .mail-icon,
+      .clock-icon {
+        background: #c91235;
+        flex: 0 0 auto;
+      }
+
+      .mail-icon {
+        width: 138px;
+        height: 116px;
+        -webkit-mask: url("assets/envelope-regular-full.svg") center / contain no-repeat;
+        mask: url("assets/envelope-regular-full.svg") center / contain no-repeat;
+      }
+
+      .clock-icon {
+        width: 126px;
+        height: 126px;
+        -webkit-mask: url("assets/clock-regular-full.svg") center / contain no-repeat;
+        mask: url("assets/clock-regular-full.svg") center / contain no-repeat;
+      }
+
+      .cursor {
+        position: absolute;
+        z-index: 20;
+        width: 62px;
+        height: 82px;
+        filter: drop-shadow(0 16px 22px rgba(25, 25, 25, 0.18));
+        transform-origin: 12px 12px;
+      }
+
+      .cursor svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .click-ring {
+        position: absolute;
+        z-index: 19;
+        width: 118px;
+        height: 118px;
+        border: 5px solid #c91235;
+        border-radius: 999px;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+        pointer-events: none;
+      }
+
+      .lower-third {
+        position: absolute;
+        left: 112px;
+        right: 112px;
+        bottom: 54px;
+        height: 104px;
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: center;
+        gap: 0;
+        padding: 0 36px;
+        box-sizing: border-box;
+        color: #ffffff;
+        background: #c91235;
+        border-top: 0;
+        border-radius: 24px;
+        box-shadow: 0 22px 70px rgba(201, 18, 53, 0.18);
+      }
+
+      .lower-third::before {
+        content: "";
+        width: 8px;
+        height: 62px;
+        background: #ffffff;
+        display: none;
+      }
+
+      .instruction {
+        margin: 0;
+        padding: 0;
+        display: inline-block;
+        color: #ffffff;
+        background: transparent;
+        font-size: 42px;
+        line-height: 1.05;
+        font-weight: 900;
+      }
+
+      .step-label {
+        position: absolute;
+        right: 112px;
+        top: 86px;
+        color: #c91235;
+        font-family: "Courier New", monospace;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0;
+        display: none;
+      }
+
+      .red-wipe {
+        z-index: 30;
+        inset: 0;
+        transform: translateX(-100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-hwzs" id="calstate-export" data-composition-id="calstate-export" data-width="1920" data-height="1080" data-start="0" data-duration="44">
+      <section data-hf-id="hf-759g" id="intro-scene" class="scene" data-layout-ignore="" data-layout-allow-overflow="" data-layout-allow-overlap="">
+        <div data-hf-id="hf-kr53" class="intro-logo-wrap">
+          <img data-hf-id="hf-hhmh" class="intro-logo" src="assets/csu-the-california-state-university-logo-vector.svg" alt="California State University">
+        </div>
+        <svg data-hf-id="hf-u5vb" class="intro-red-field" viewBox="-153 -46 652 652" aria-hidden="true">
+          <rect data-hf-id="hf-s6du" x="-131.5" y="240.1" width="107.6" height="69.2" fill="#E31837" />
+        </svg>
+
+        <div data-hf-id="hf-ywwn" class="intro-icon grad-cap"><img data-hf-id="hf-cap1" src="assets/graduation-cap-solid-full.svg" alt=""></div>
+        <div data-hf-id="hf-2uer" class="intro-icon bridge-icon"><img data-hf-id="hf-transfericon" src="assets/right-left-solid-full.svg" alt=""></div>
+        <div data-hf-id="hf-n1ue" class="intro-icon move-arrow">
+          <img data-hf-id="hf-truckicon" src="assets/truck-arrow-right-solid-full.svg" alt="">
+        </div>
+
+        <div data-hf-id="hf-nwku" class="intro-word word-graduating">Graduating</div>
+        <div data-hf-id="hf-kcos" class="intro-word word-transferring">Transferring</div>
+        <div data-hf-id="hf-3a7v" class="intro-word word-moving">Moving on</div>
+
+        <div data-hf-id="hf-q7dk" class="intro-final">
+          <div data-hf-id="hf-box0" class="moving-box">
+            <img data-hf-id="hf-suitcase" class="suitcase-icon" src="assets/suitcase-solid-full.svg" alt="">
+            <span data-hf-id="hf-chatgptbadge" class="chatgpt-badge"><img data-hf-id="hf-openaiicon" src="assets/openai-brands-solid-full.svg" alt=""></span>
+          </div>
+          <span data-hf-id="hf-finaltext">Your ChatGPT data can come with you.</span>
+        </div>
+        <div data-hf-id="hf-qrrk" class="intro-how">Here's how!</div>
+      </section>
+
+      <section data-hf-id="hf-k674" id="scene-1" class="scene" data-layout-allow-overflow="">
+        <div data-hf-id="hf-tw5w" class="top-rule"></div>
+        <div data-hf-id="hf-vwt8" class="side-rule"></div>
+        <div data-hf-id="hf-d6dv" class="brand-mark"><span data-hf-id="hf-4geo" class="brand-block"></span><span data-hf-id="hf-r548">ChatGPT EDU</span></div>
+        <div data-hf-id="hf-iamb" class="workspace-shell" data-layout-allow-overflow=""></div>
+        <div data-hf-id="hf-h0pg" class="account-chip"><div data-hf-id="hf-mydj" class="account-gem"></div></div>
+        <div data-hf-id="hf-m76l" class="profile-menu">
+          <div data-hf-id="hf-8i27" class="profile-header">
+            <div data-hf-id="hf-3vdz" class="menu-gem"></div>
+            <div data-hf-id="hf-yeow">
+              <div data-hf-id="hf-2a8x" class="workspace-title">ChatGPT EDU</div>
+              <div data-hf-id="hf-4dug" class="workspace-subtitle">EDU</div>
+            </div>
+            <div data-hf-id="hf-wyk1" class="chevron"></div>
+          </div>
+          <div data-hf-id="hf-9y26" class="menu-list">
+            <div data-hf-id="hf-p4pq" class="menu-row"><span data-hf-id="hf-fphi" class="icon stack"></span><span data-hf-id="hf-y47n">Workspace settings</span></div>
+            <div data-hf-id="hf-lr0i" class="menu-row"><span data-hf-id="hf-a47e" class="icon stack"></span><span data-hf-id="hf-zdaj">AI Policy</span></div>
+            <div data-hf-id="hf-m5bj" class="menu-row"><span data-hf-id="hf-aiif" class="icon stack"></span><span data-hf-id="hf-eyx7">Skills</span></div>
+            <div data-hf-id="hf-mjmk" class="menu-row"><span data-hf-id="hf-d1j2" class="icon circle"></span><span data-hf-id="hf-1n73">Personalization</span></div>
+            <div data-hf-id="hf-jd4x" class="menu-row settings"><span data-hf-id="hf-lx6n" class="icon gear"></span><span data-hf-id="hf-6erw">Settings</span></div>
+            <div data-hf-id="hf-jk23" class="divider"></div>
+            <div data-hf-id="hf-mxxl" class="menu-row"><span data-hf-id="hf-gp9e" class="icon circle"></span><span data-hf-id="hf-ah46">Help</span></div>
+            <div data-hf-id="hf-re7q" class="menu-row"><span data-hf-id="hf-awtg" class="icon stack"></span><span data-hf-id="hf-fce1">Log out</span></div>
+          </div>
+        </div>
+        <div data-hf-id="hf-yckt" id="ring-1" class="click-ring"></div>
+        <div data-hf-id="hf-l4cg" id="cursor-1" class="cursor">
+          <svg data-hf-id="hf-syvc" viewBox="0 0 70 90" aria-hidden="true">
+            <path data-hf-id="hf-jliq" d="M12 8 Q10 5 14 7 L62 48 Q67 52 60 55 L39 60 L29 82 Q26 89 23 81 L12 8 Z" fill="#ffffff" stroke="#c91235" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div data-hf-id="hf-o9ur" class="lower-third"><p data-hf-id="hf-7xcq" class="instruction">Click Settings.</p></div>
+        <div data-hf-id="hf-3nhw" class="step-label">STEP 01</div>
+      </section>
+
+      <section data-hf-id="hf-v1or" id="scene-2" class="scene" data-layout-allow-overflow="">
+        <div data-hf-id="hf-p9gs" class="top-rule"></div>
+        <div data-hf-id="hf-pd5g" class="side-rule"></div>
+        <div data-hf-id="hf-7jeb" class="brand-mark"><span data-hf-id="hf-kstk" class="brand-block"></span><span data-hf-id="hf-nhr4">ChatGPT EDU</span></div>
+        <div data-hf-id="hf-szwv" class="app-window" data-layout-ignore="">
+          <aside data-hf-id="hf-8ho9" class="modal-sidebar">
+            <div data-hf-id="hf-qdez" class="close-button">x</div>
+            <nav data-hf-id="hf-25kq" class="nav-list">
+              <div data-hf-id="hf-hqn0" class="nav-row"><span data-hf-id="hf-2atb" class="icon gear"></span><span data-hf-id="hf-mwc7">General</span></div>
+              <div data-hf-id="hf-xyc4" class="nav-row"><span data-hf-id="hf-h3kf" class="icon circle"></span><span data-hf-id="hf-cmd7">Notifications</span></div>
+              <div data-hf-id="hf-wrf1" class="nav-row"><span data-hf-id="hf-hhvg" class="icon circle"></span><span data-hf-id="hf-ot73">Personalization</span></div>
+              <div data-hf-id="hf-x5q2" class="nav-row"><span data-hf-id="hf-bb4h" class="icon stack"></span><span data-hf-id="hf-toqx">Apps</span></div>
+              <div data-hf-id="hf-z597" class="nav-row"><span data-hf-id="hf-bpfi" class="icon stack"></span><span data-hf-id="hf-zuid">Voice</span></div>
+              <div data-hf-id="hf-onpm" class="nav-row active"><span data-hf-id="hf-eyie" class="icon data"></span><span data-hf-id="hf-0dw5">Data controls</span></div>
+              <div data-hf-id="hf-zjk8" class="nav-row"><span data-hf-id="hf-hw6h" class="icon circle"></span><span data-hf-id="hf-w2q7">Security and login</span></div>
+              <div data-hf-id="hf-ycn5" class="nav-row"><span data-hf-id="hf-iahi" class="icon circle"></span><span data-hf-id="hf-b1a8">Account</span></div>
+            </nav>
+          </aside>
+          <main data-hf-id="hf-arar" class="modal-main">
+            <h1 data-hf-id="hf-be41" class="panel-title">Data controls</h1>
+            <div data-hf-id="hf-1kys" class="settings-row"><span data-hf-id="hf-z7oj">Improve the model for everyone</span><span data-hf-id="hf-baip" class="value">Off</span></div>
+            <div data-hf-id="hf-9nvg" class="settings-row"><span data-hf-id="hf-2831">Remote browser data</span><span data-hf-id="hf-qsf9" class="value">On</span></div>
+            <div data-hf-id="hf-8gyd" class="settings-row"><span data-hf-id="hf-hsxl">Shared links</span><span data-hf-id="hf-xd8u" class="button">Manage</span></div>
+            <div data-hf-id="hf-8v9e" class="settings-row"><span data-hf-id="hf-0uu0">Archived chats</span><span data-hf-id="hf-vk9e" class="button">Manage</span></div>
+            <div data-hf-id="hf-ausj" class="settings-row"><span data-hf-id="hf-8erp">Archive all chats</span><span data-hf-id="hf-br3h" class="button">Archive</span></div>
+            <div data-hf-id="hf-b93k" class="settings-row"><span data-hf-id="hf-31tu">Delete all chats</span><span data-hf-id="hf-rjaq" class="button">Delete</span></div>
+            <div data-hf-id="hf-oh7d" class="settings-row export-row"><span data-hf-id="hf-s6z9">Export data</span><span data-hf-id="hf-l9br" id="export-button" class="button red">Export</span></div>
+            <div data-hf-id="hf-a26h" class="settings-row"><span data-hf-id="hf-01n7">Marketing privacy</span><span data-hf-id="hf-286e" class="value">&gt;</span></div>
+          </main>
+        </div>
+        <div data-hf-id="hf-2aou" id="ring-2" class="click-ring"></div>
+        <div data-hf-id="hf-ts8b" id="cursor-2" class="cursor">
+          <svg data-hf-id="hf-h1q8" viewBox="0 0 70 90" aria-hidden="true">
+            <path data-hf-id="hf-63xy" d="M12 8 Q10 5 14 7 L62 48 Q67 52 60 55 L39 60 L29 82 Q26 89 23 81 L12 8 Z" fill="#ffffff" stroke="#c91235" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div data-hf-id="hf-hcyr" class="lower-third"><p data-hf-id="hf-qehd" class="instruction">Open Data controls, then choose Export.</p></div>
+        <div data-hf-id="hf-2gkt" class="step-label">STEP 02</div>
+      </section>
+
+      <section data-hf-id="hf-r3kq" id="scene-3" class="scene">
+        <div data-hf-id="hf-o2jp" class="top-rule"></div>
+        <div data-hf-id="hf-o68d" class="side-rule"></div>
+        <div data-hf-id="hf-753a" class="brand-mark"><span data-hf-id="hf-jlwh" class="brand-block"></span><span data-hf-id="hf-mau1">ChatGPT EDU</span></div>
+        <div data-hf-id="hf-b6r3" class="app-window" data-layout-ignore="">
+          <aside data-hf-id="hf-szf1" class="modal-sidebar">
+            <div data-hf-id="hf-radn" class="close-button">x</div>
+            <nav data-hf-id="hf-3qse" class="nav-list">
+              <div data-hf-id="hf-yqy6" class="nav-row"><span data-hf-id="hf-1wia" class="icon gear"></span><span data-hf-id="hf-r0hj">General</span></div>
+              <div data-hf-id="hf-l7m6" class="nav-row active"><span data-hf-id="hf-6uu2" class="icon data"></span><span data-hf-id="hf-qqvd">Data controls</span></div>
+            </nav>
+          </aside>
+          <main data-hf-id="hf-845v" class="modal-main">
+            <h1 data-hf-id="hf-telh" class="panel-title">Data controls</h1>
+            <div data-hf-id="hf-aghi" class="settings-row"><span data-hf-id="hf-6dcx">Remote browser data</span><span data-hf-id="hf-0urd" class="value">On</span></div>
+            <div data-hf-id="hf-ex2l" class="settings-row export-row"><span data-hf-id="hf-himh">Export data</span><span data-hf-id="hf-eo6y" class="button red">Export</span></div>
+          </main>
+        </div>
+        <div data-hf-id="hf-ftlr" class="dialog-backdrop"></div>
+        <div data-hf-id="hf-88i9" class="confirm-dialog">
+          <h2 data-hf-id="hf-id5g" class="dialog-title">Export data</h2>
+          <p data-hf-id="hf-wfuc" class="dialog-copy">Your account details and chats will be included in the export. A download link will be sent to your registered email.</p>
+          <div data-hf-id="hf-iy7y" class="dialog-actions">
+            <span data-hf-id="hf-7is3" class="button">Cancel</span>
+            <span data-hf-id="hf-3ybl" id="confirm-export" class="button red">Export data</span>
+          </div>
+        </div>
+        <div data-hf-id="hf-68sv" id="ring-3" class="click-ring"></div>
+        <div data-hf-id="hf-pu4a" id="cursor-3" class="cursor">
+          <svg data-hf-id="hf-fut5" viewBox="0 0 70 90" aria-hidden="true">
+            <path data-hf-id="hf-6i8z" d="M12 8 Q10 5 14 7 L62 48 Q67 52 60 55 L39 60 L29 82 Q26 89 23 81 L12 8 Z" fill="#ffffff" stroke="#c91235" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div data-hf-id="hf-gynq" class="lower-third"><p data-hf-id="hf-lhgt" class="instruction">Click Export data.</p></div>
+        <div data-hf-id="hf-2uvu" class="step-label">STEP 03</div>
+      </section>
+
+      <section data-hf-id="hf-8bv1" id="scene-4" class="scene" data-layout-allow-overflow="">
+        <div data-hf-id="hf-oguq" class="top-rule"></div>
+        <div data-hf-id="hf-okje" class="side-rule"></div>
+        <div data-hf-id="hf-6qs9" class="brand-mark"><span data-hf-id="hf-k07i" class="brand-block"></span><span data-hf-id="hf-mp52">ChatGPT EDU</span></div>
+        <div data-hf-id="hf-10de" class="login-card">
+          <h2 data-hf-id="hf-rlnb" class="login-title">Verify workspace access</h2>
+          <p data-hf-id="hf-36ln" class="login-copy">Reauthenticate to confirm it is you before the export request is submitted.</p>
+          <div data-hf-id="hf-rv7g" class="login-field"><span data-hf-id="hf-li7z">ChatGPT EDU</span><span data-hf-id="hf-n9sn">EDU</span></div>
+          <div data-hf-id="hf-4wlz" class="login-field password">••••••••••••</div>
+          <div data-hf-id="hf-8pmh" class="login-actions">
+            <span data-hf-id="hf-drqi" class="button">Back</span>
+            <span data-hf-id="hf-zev1" id="reauth-button" class="button red">Continue</span>
+          </div>
+        </div>
+        <div data-hf-id="hf-a6ww" id="ring-4" class="click-ring"></div>
+        <div data-hf-id="hf-9a0d" id="cursor-4" class="cursor">
+          <svg data-hf-id="hf-g946" viewBox="0 0 70 90" aria-hidden="true">
+            <path data-hf-id="hf-6wk0" d="M12 8 Q10 5 14 7 L62 48 Q67 52 60 55 L39 60 L29 82 Q26 89 23 81 L12 8 Z" fill="#ffffff" stroke="#c91235" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div data-hf-id="hf-gkcp" class="lower-third"><p data-hf-id="hf-7fnr" class="instruction">Reauthenticate to verify your workspace identity.</p></div>
+        <div data-hf-id="hf-4uez" class="step-label">STEP 04</div>
+      </section>
+
+      <section data-hf-id="hf-7k78" id="scene-5" class="scene">
+        <div data-hf-id="hf-qgdv" class="top-rule"></div>
+        <div data-hf-id="hf-qk2j" class="side-rule"></div>
+        <div data-hf-id="hf-6ch8" class="brand-mark"><span data-hf-id="hf-itaf" class="brand-block"></span><span data-hf-id="hf-lwj0">ChatGPT EDU</span></div>
+        <div data-hf-id="hf-w5cv" class="dialog-backdrop"></div>
+        <div data-hf-id="hf-zcrc" class="assurance-dialog">
+          <h2 data-hf-id="hf-gqrm" class="assurance-title">Request data export - are you sure?</h2>
+          <ul data-hf-id="hf-ddn8" class="assurance-list">
+            <li data-hf-id="hf-7n83">Your account details and chats will be included in the export.</li>
+            <li data-hf-id="hf-t88k">The data will be sent to your registered email in a downloadable file.</li>
+            <li data-hf-id="hf-ogvm">The download link will expire 24 hours after you receive it.</li>
+            <li data-hf-id="hf-gz0z">Processing may take some time. You'll be notified when it's ready.</li>
+          </ul>
+          <p data-hf-id="hf-c14c" class="assurance-note">To proceed, click Confirm export.</p>
+          <div data-hf-id="hf-3hk2" class="dialog-actions">
+            <span data-hf-id="hf-0zzn" class="button">Cancel</span>
+            <span data-hf-id="hf-1efo" id="final-confirm-button" class="button red">Confirm export</span>
+          </div>
+        </div>
+        <div data-hf-id="hf-d66h" id="ring-5" class="click-ring"></div>
+        <div data-hf-id="hf-6aqs" id="cursor-5" class="cursor">
+          <svg data-hf-id="hf-f273" viewBox="0 0 70 90" aria-hidden="true">
+            <path data-hf-id="hf-44et" d="M12 8 Q10 5 14 7 L62 48 Q67 52 60 55 L39 60 L29 82 Q26 89 23 81 L12 8 Z" fill="#ffffff" stroke="#c91235" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div data-hf-id="hf-g61o" class="lower-third"><p data-hf-id="hf-i0wg" class="instruction">Review the request, then click Confirm export.</p></div>
+        <div data-hf-id="hf-58q0" class="step-label">STEP 05</div>
+      </section>
+
+      <section data-hf-id="hf-g833" id="scene-6" class="scene">
+        <div data-hf-id="hf-quow" class="top-rule"></div>
+        <div data-hf-id="hf-qydk" class="side-rule"></div>
+        <div data-hf-id="hf-5y67" class="brand-mark"><span data-hf-id="hf-j7lg" class="brand-block"></span><span data-hf-id="hf-kplx">ChatGPT EDU</span></div>
+        <div data-hf-id="hf-5x1s" class="success-card">
+          <div data-hf-id="hf-uw8w" class="success-state confirmed-message">
+            <div data-hf-id="hf-894r" class="checkmark">✓</div>
+            <h2 data-hf-id="hf-1cwy" class="success-title">Export account confirmed</h2>
+          </div>
+          <div data-hf-id="hf-1df9" class="success-sequence" data-layout-allow-overlap="" data-layout-allow-overflow="">
+            <div data-hf-id="hf-21ry" class="success-message mail-message"><div data-hf-id="hf-sp1t" class="mail-icon"></div><span data-hf-id="hf-mxmf">Check your mail for confirmation.</span></div>
+            <div data-hf-id="hf-nugn" class="success-message clock-message"><div data-hf-id="hf-7s3o" class="clock-icon"></div><span data-hf-id="hf-klqb">Wait a few days for the request to process.</span></div>
+          </div>
+        </div>
+        <div data-hf-id="hf-frqn" class="lower-third"><p data-hf-id="hf-70pj" class="instruction">Export request confirmed.</p></div>
+        <div data-hf-id="hf-9wro" class="step-label">COMPLETE</div>
+      </section>
+      <section data-hf-id="hf-outro1" id="outro-scene" class="scene">
+        <div data-hf-id="hf-outro2" class="outro-title"><span data-hf-id="hf-outro3">That's It!</span><span data-hf-id="hf-outro4">Thanks</span></div>
+      </section>
+      <audio
+        data-hf-id="hf-audio1"
+        id="background-track"
+        data-start="0"
+        data-duration="44"
+        data-track-index="20"
+        data-volume="0.35"
+        src="assets/Friendly_Tutorial_Companion_2026-06-18T201811.mp3"
+      ></audio>
+      <div data-hf-id="hf-95p6" id="red-wipe" class="red-wipe"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+
+      tl.from("#scene-1 .top-rule", { scaleX: 0, duration: 0.55, ease: "power3.out" }, 0.18);
+      tl.from("#scene-1 .side-rule", { scaleY: 0, duration: 0.7, ease: "expo.out" }, 0.22);
+      tl.from("#scene-1 .brand-mark", { x: -36, opacity: 0, duration: 0.42, ease: "back.out(1.6)" }, 0.34);
+      tl.from("#scene-1 .workspace-shell", { x: -90, opacity: 0, duration: 0.62, ease: "power4.out" }, 0.42);
+      tl.from("#scene-1 .account-chip", { y: 54, scale: 0.86, opacity: 0, duration: 0.52, ease: "circ.out" }, 0.64);
+      tl.from("#scene-1 .profile-menu", { x: -70, y: 28, opacity: 0, duration: 0.72, ease: "expo.out" }, 0.84);
+      tl.from("#scene-1 .menu-row", { x: -24, opacity: 0, duration: 0.42, stagger: 0.035, ease: "power2.out" }, 1.08);
+      tl.from("#scene-1 .lower-third", { y: 44, opacity: 0, duration: 0.48, ease: "sine.out" }, 1.24);
+      tl.from("#scene-1 .step-label", { y: -20, opacity: 0, duration: 0.36, ease: "power1.out" }, 1.3);
+      tl.fromTo("#cursor-1", { x: 1280, y: 270, opacity: 0 }, { x: 408, y: 626, opacity: 1, duration: 1.05, ease: "power2.inOut" }, 1.72);
+      tl.to("#cursor-1", { scale: 0.84, duration: 0.08, ease: "power3.in" }, 3.72);
+      tl.to("#cursor-1", { scale: 1, duration: 0.18, ease: "back.out(2.2)" }, 3.82);
+      tl.fromTo("#ring-1", { x: 414, y: 632, scale: 0.36, opacity: 0.85 }, { scale: 1.15, opacity: 0, duration: 0.62, ease: "power2.out", immediateRender: false }, 3.74);
+
+      tl.to("#red-wipe", { x: "100%", duration: 0.84, ease: "power3.inOut" }, 4.75);
+      tl.set("#scene-2", { opacity: 1 }, 5.17);
+      tl.set("#scene-1", { opacity: 0 }, 5.17);
+      tl.set("#red-wipe", { x: "-100%" }, 5.59);
+
+      tl.from("#scene-2 .top-rule", { scaleX: 0, duration: 0.42, ease: "power4.out" }, 5.1);
+      tl.from("#scene-2 .side-rule", { scaleY: 0, duration: 0.58, ease: "expo.out" }, 5.12);
+      tl.from("#scene-2 .brand-mark", { x: -30, opacity: 0, duration: 0.36, ease: "back.out(1.4)" }, 5.2);
+      tl.from("#scene-2 .app-window", { x: 180, opacity: 0, duration: 0.78, ease: "expo.out" }, 5.32);
+      tl.from("#scene-2 .modal-sidebar", { x: -70, opacity: 0, duration: 0.56, ease: "circ.out" }, 5.64);
+      tl.from("#scene-2 .nav-row", { x: -26, opacity: 0, duration: 0.4, stagger: 0.035, ease: "power2.out" }, 5.78);
+      tl.from("#scene-2 .panel-title", { y: -28, opacity: 0, duration: 0.48, ease: "sine.out" }, 5.82);
+      tl.from("#scene-2 .settings-row", { x: 50, opacity: 0, duration: 0.44, stagger: 0.04, ease: "power3.out" }, 5.98);
+      tl.from("#scene-2 .lower-third", { y: 44, opacity: 0, duration: 0.52, ease: "power1.out" }, 6.42);
+      tl.from("#scene-2 .step-label", { y: -20, opacity: 0, duration: 0.4, ease: "power4.out" }, 6.5);
+      tl.fromTo("#cursor-2", { x: 370, y: 508, opacity: 0 }, { x: 1548, y: 794, opacity: 1, duration: 1.22, ease: "power2.inOut" }, 7.05);
+      tl.to("#export-button", { scale: 1.1, backgroundColor: "#fff0f3", duration: 0.28, ease: "power2.out" }, 8.72);
+      tl.to("#export-button", { scale: 1, backgroundColor: "#ffffff", duration: 0.28, ease: "power1.out" }, 9.08);
+      tl.to("#export-button", { scale: 1.08, backgroundColor: "#fff0f3", duration: 0.22, ease: "power2.out" }, 9.54);
+      tl.to("#cursor-2", { scale: 0.84, duration: 0.08, ease: "power3.in" }, 9.68);
+      tl.to("#cursor-2", { scale: 1, duration: 0.18, ease: "back.out(2.2)" }, 9.78);
+      tl.to("#export-button", { scale: 1, backgroundColor: "#ffffff", duration: 0.2, ease: "power1.out" }, 9.82);
+      tl.fromTo("#ring-2", { x: 1572, y: 806, scale: 0.36, opacity: 0.85 }, { scale: 1.18, opacity: 0, duration: 0.66, ease: "power2.out", immediateRender: false }, 9.7);
+
+      tl.to("#red-wipe", { x: "100%", duration: 0.81, ease: "power3.inOut" }, 10.68);
+      tl.set("#scene-3", { opacity: 1 }, 11.09);
+      tl.set("#scene-2", { opacity: 0 }, 11.09);
+      tl.set("#red-wipe", { x: "-100%" }, 11.49);
+
+      tl.from("#scene-3 .top-rule", { scaleX: 0, duration: 0.42, ease: "expo.out" }, 11.04);
+      tl.from("#scene-3 .side-rule", { scaleY: 0, duration: 0.56, ease: "power4.out" }, 11.06);
+      tl.from("#scene-3 .brand-mark", { x: -30, opacity: 0, duration: 0.36, ease: "back.out(1.5)" }, 11.14);
+      tl.from("#scene-3 .app-window", { scale: 0.98, opacity: 0, duration: 0.62, ease: "sine.out" }, 11.24);
+      tl.from("#scene-3 .dialog-backdrop", { opacity: 0, duration: 0.4, ease: "power1.out" }, 11.5);
+      tl.from("#scene-3 .confirm-dialog", { y: 58, scale: 0.96, opacity: 0, duration: 0.68, ease: "expo.out" }, 11.66);
+      tl.from("#scene-3 .dialog-title", { x: -30, opacity: 0, duration: 0.38, ease: "power3.out" }, 11.92);
+      tl.from("#scene-3 .dialog-copy", { y: 20, opacity: 0, duration: 0.46, ease: "circ.out" }, 12.08);
+      tl.from("#scene-3 .dialog-actions .button", { y: 20, opacity: 0, duration: 0.38, stagger: 0.1, ease: "power2.out" }, 12.26);
+      tl.from("#scene-3 .lower-third", { y: 44, opacity: 0, duration: 0.52, ease: "sine.out" }, 12.48);
+      tl.from("#scene-3 .step-label", { y: -20, opacity: 0, duration: 0.4, ease: "power1.out" }, 12.56);
+      tl.fromTo("#cursor-3", { x: 1030, y: 510, opacity: 0 }, { x: 1210, y: 580, opacity: 1, duration: 0.9, ease: "power2.inOut" }, 13.02);
+      tl.to("#confirm-export", { scale: 1.07, backgroundColor: "#fff0f3", duration: 0.24, ease: "power2.out" }, 14.42);
+      tl.to("#cursor-3", { scale: 0.84, duration: 0.08, ease: "power3.in" }, 14.6);
+      tl.to("#cursor-3", { scale: 1, duration: 0.18, ease: "back.out(2.2)" }, 14.7);
+      tl.to("#confirm-export", { scale: 1, backgroundColor: "#ffffff", duration: 0.22, ease: "power1.out" }, 14.76);
+      tl.fromTo("#ring-3", { x: 1220, y: 590, scale: 0.36, opacity: 0.85 }, { scale: 1.15, opacity: 0, duration: 0.62, ease: "power2.out", immediateRender: false }, 14.62);
+
+      tl.to("#red-wipe", { x: "100%", duration: 0.81, ease: "power3.inOut" }, 15.52);
+      tl.set("#scene-4", { opacity: 1 }, 15.93);
+      tl.set("#scene-3", { opacity: 0 }, 15.93);
+      tl.set("#red-wipe", { x: "-100%" }, 16.33);
+
+      tl.from("#scene-4 .top-rule", { scaleX: 0, duration: 0.42, ease: "expo.out" }, 15.88);
+      tl.from("#scene-4 .side-rule", { scaleY: 0, duration: 0.56, ease: "power4.out" }, 15.9);
+      tl.from("#scene-4 .brand-mark", { x: -30, opacity: 0, duration: 0.36, ease: "back.out(1.5)" }, 15.98);
+      tl.from("#scene-4 .login-card", { y: 58, scale: 0.96, opacity: 0, duration: 0.68, ease: "expo.out" }, 16.1);
+      tl.from("#scene-4 .login-title", { x: -30, opacity: 0, duration: 0.38, ease: "power3.out" }, 16.34);
+      tl.from("#scene-4 .login-copy", { y: 20, opacity: 0, duration: 0.42, ease: "circ.out" }, 16.48);
+      tl.from("#scene-4 .login-field", { y: 20, opacity: 0, duration: 0.38, stagger: 0.12, ease: "power2.out" }, 16.66);
+      tl.from("#scene-4 .login-actions .button", { y: 20, opacity: 0, duration: 0.34, stagger: 0.1, ease: "sine.out" }, 16.98);
+      tl.from("#scene-4 .lower-third", { y: 44, opacity: 0, duration: 0.52, ease: "power1.out" }, 17.18);
+      tl.from("#scene-4 .step-label", { y: -20, opacity: 0, duration: 0.4, ease: "power4.out" }, 17.26);
+      tl.fromTo("#cursor-4", { x: 950, y: 460, opacity: 0 }, { x: 1234, y: 704, opacity: 1, duration: 0.88, ease: "power2.inOut" }, 17.86);
+      tl.to("#reauth-button", { scale: 1.08, backgroundColor: "#fff0f3", duration: 0.24, ease: "power2.out" }, 19.0);
+      tl.to("#cursor-4", { scale: 0.84, duration: 0.08, ease: "power3.in" }, 19.2);
+      tl.to("#cursor-4", { scale: 1, duration: 0.18, ease: "back.out(2.2)" }, 19.3);
+      tl.to("#reauth-button", { scale: 1, backgroundColor: "#ffffff", duration: 0.22, ease: "power1.out" }, 19.34);
+      tl.fromTo("#ring-4", { x: 1246, y: 716, scale: 0.36, opacity: 0.85 }, { scale: 1.15, opacity: 0, duration: 0.62, ease: "power2.out", immediateRender: false }, 19.22);
+
+      tl.to("#red-wipe", { x: "100%", duration: 0.81, ease: "power3.inOut" }, 20.06);
+      tl.set("#scene-5", { opacity: 1 }, 20.47);
+      tl.set("#scene-4", { opacity: 0 }, 20.47);
+      tl.set("#red-wipe", { x: "-100%" }, 20.87);
+
+      tl.from("#scene-5 .top-rule", { scaleX: 0, duration: 0.42, ease: "expo.out" }, 20.42);
+      tl.from("#scene-5 .side-rule", { scaleY: 0, duration: 0.56, ease: "power4.out" }, 20.44);
+      tl.from("#scene-5 .brand-mark", { x: -30, opacity: 0, duration: 0.36, ease: "back.out(1.5)" }, 20.52);
+      tl.from("#scene-5 .dialog-backdrop", { opacity: 0, duration: 0.36, ease: "power1.out" }, 20.62);
+      tl.from("#scene-5 .assurance-dialog", { y: 58, scale: 0.96, opacity: 0, duration: 0.68, ease: "expo.out" }, 20.78);
+      tl.from("#scene-5 .assurance-title", { x: -30, opacity: 0, duration: 0.38, ease: "power3.out" }, 21.02);
+      tl.from("#scene-5 .assurance-list li", { x: -20, opacity: 0, duration: 0.32, stagger: 0.09, ease: "circ.out" }, 21.2);
+      tl.from("#scene-5 .assurance-note", { y: 18, opacity: 0, duration: 0.34, ease: "power2.out" }, 21.72);
+      tl.from("#scene-5 .dialog-actions .button", { y: 20, opacity: 0, duration: 0.34, stagger: 0.1, ease: "sine.out" }, 21.9);
+      tl.from("#scene-5 .lower-third", { y: 44, opacity: 0, duration: 0.52, ease: "power1.out" }, 22.1);
+      tl.from("#scene-5 .step-label", { y: -20, opacity: 0, duration: 0.4, ease: "power4.out" }, 22.18);
+      tl.fromTo("#cursor-5", { x: 860, y: 760, opacity: 0 }, { x: 1340, y: 626, opacity: 1, duration: 0.9, ease: "power2.inOut" }, 22.74);
+      tl.to("#final-confirm-button", { scale: 1.08, backgroundColor: "#fff0f3", duration: 0.24, ease: "power2.out" }, 24.02);
+      tl.to("#cursor-5", { scale: 0.84, duration: 0.08, ease: "power3.in" }, 24.2);
+      tl.to("#cursor-5", { scale: 1, duration: 0.18, ease: "back.out(2.2)" }, 24.3);
+      tl.to("#final-confirm-button", { scale: 1, backgroundColor: "#ffffff", duration: 0.22, ease: "power1.out" }, 24.36);
+      tl.fromTo("#ring-5", { x: 1352, y: 638, scale: 0.36, opacity: 0.85 }, { scale: 1.15, opacity: 0, duration: 0.62, ease: "power2.out", immediateRender: false }, 24.22);
+
+      tl.to("#red-wipe", { x: "100%", duration: 0.81, ease: "power3.inOut" }, 24.88);
+      tl.set("#scene-6", { opacity: 1 }, 25.29);
+      tl.set("#scene-5", { opacity: 0 }, 25.29);
+      tl.set("#red-wipe", { x: "-100%" }, 25.69);
+
+      tl.from("#scene-6 .top-rule", { scaleX: 0, duration: 0.42, ease: "expo.out" }, 25.22);
+      tl.from("#scene-6 .side-rule", { scaleY: 0, duration: 0.56, ease: "power4.out" }, 25.24);
+      tl.from("#scene-6 .brand-mark", { x: -30, opacity: 0, duration: 0.36, ease: "back.out(1.5)" }, 25.32);
+      tl.set("#scene-6 .mail-message", { x: 90, opacity: 0 }, 25.46);
+      tl.set("#scene-6 .clock-message", { x: 90, opacity: 0 }, 25.46);
+      tl.from("#scene-6 .success-card", { y: 50, scale: 0.96, opacity: 0, duration: 0.68, ease: "expo.out" }, 25.46);
+      tl.from("#scene-6 .checkmark", { scale: 0.4, rotation: -12, opacity: 0, duration: 0.46, ease: "back.out(2.3)" }, 25.72);
+      tl.from("#scene-6 .success-title", { y: 24, opacity: 0, duration: 0.4, ease: "power3.out" }, 25.92);
+      tl.from("#scene-6 .lower-third", { y: 44, opacity: 0, duration: 0.52, ease: "power1.out" }, 26.22);
+      tl.from("#scene-6 .step-label", { y: -20, opacity: 0, duration: 0.4, ease: "power4.out" }, 26.28);
+      tl.to("#scene-6 .confirmed-message", { x: -90, opacity: 0, duration: 0.42, ease: "power2.in" }, 27.36);
+      tl.to("#scene-6 .mail-message", { x: 0, opacity: 1, duration: 0.48, ease: "power3.out" }, 27.76);
+      tl.to("#scene-6 .mail-message", { x: -90, opacity: 0, duration: 0.38, ease: "power2.in" }, 29.18);
+      tl.fromTo("#scene-6 .clock-message", { x: 90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.46, ease: "power3.out", immediateRender: false }, 29.56);
+      tl.to("#red-wipe", { x: "100%", duration: 0.8, ease: "power3.inOut" }, 30.92);
+      tl.set("#outro-scene", { opacity: 1 }, 31.33);
+      tl.set("#scene-6", { opacity: 0 }, 31.33);
+      tl.set("#red-wipe", { x: "-100%" }, 31.73);
+      tl.from("#outro-scene .outro-title", { y: 44, scale: 0.96, opacity: 0, duration: 0.5, ease: "back.out(1.8)" }, 31.56);
+
+      tl.shiftChildren(11.6, false, 0);
+
+      tl.set(".intro-red-field", { scale: 1, xPercent: -50, yPercent: -50, opacity: 0 }, 0);
+      tl.set(".intro-logo-wrap", { scale: 1, xPercent: -50, yPercent: -50, opacity: 1 }, 0);
+      tl.set([".intro-word", ".intro-icon", ".intro-final", ".intro-how"], { opacity: 0 }, 0);
+      tl.fromTo(".intro-logo-wrap", { scale: 0.96, xPercent: -50, yPercent: -50, opacity: 1 }, { scale: 1, xPercent: -50, yPercent: -50, opacity: 1, duration: 0.55, ease: "power3.out", immediateRender: false }, 0.18);
+      tl.to(".intro-logo-wrap", { opacity: 0, duration: 0.36, ease: "power2.out" }, 1.22);
+      tl.to(".intro-red-field", { scale: 22, opacity: 1, duration: 0.72, ease: "power3.inOut" }, 1.22);
+
+      tl.fromTo(".word-graduating", { x: 900, opacity: 0 }, { x: 0, opacity: 1, duration: 0.56, ease: "power3.out" }, 2.62);
+      tl.fromTo(".grad-cap", { y: -160, opacity: 0, rotation: -7 }, { y: -72, opacity: 1, rotation: 0, duration: 0.38, ease: "back.out(2.2)" }, 2.9);
+      tl.to(".grad-cap", { y: 92, opacity: 0, rotation: 7, duration: 0.42, ease: "power2.in" }, 3.46);
+      tl.to(".word-graduating", { x: -980, opacity: 0, duration: 0.54, ease: "power2.in" }, 3.58);
+
+      tl.fromTo(".word-transferring", { x: 980, opacity: 0 }, { x: 0, opacity: 1, duration: 0.56, ease: "power3.out" }, 4.12);
+      tl.fromTo(".bridge-icon", { y: -160, opacity: 0, scale: 0.82 }, { y: -72, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.9)" }, 4.42);
+      tl.to(".bridge-icon", { y: 92, opacity: 0, scale: 0.92, duration: 0.42, ease: "power2.in" }, 5.02);
+      tl.to(".word-transferring", { x: -1060, opacity: 0, duration: 0.54, ease: "power2.in" }, 5.14);
+
+      tl.fromTo(".word-moving", { x: 900, opacity: 0 }, { x: 0, opacity: 1, duration: 0.52, ease: "power3.out" }, 5.72);
+      tl.fromTo(".move-arrow", { y: -172, opacity: 0, scale: 0.74, rotation: -20 }, { y: -72, opacity: 1, scale: 1, rotation: 0, duration: 0.44, ease: "back.out(2.7)" }, 6.02);
+      tl.to(".move-arrow", { y: -92, duration: 0.18, ease: "power2.out" }, 6.56);
+      tl.to(".move-arrow", { x: 780, y: -190, opacity: 0, scale: 0.86, duration: 0.48, ease: "power3.in" }, 6.82);
+      tl.to(".word-moving", { x: -920, opacity: 0, duration: 0.54, ease: "power2.in" }, 6.78);
+
+      tl.fromTo(".intro-final", { y: 58, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.68, ease: "back.out(1.7)" }, 7.52);
+      tl.to(".intro-final", { y: -28, opacity: 0, duration: 0.38, ease: "power2.in" }, 8.64);
+      tl.fromTo(".intro-how", { y: 40, scale: 0.92, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.1)" }, 9.16);
+
+      tl.to("#intro-scene", { x: "100%", duration: 0.95, ease: "power3.inOut" }, 10.65);
+      tl.set("#intro-scene", { opacity: 0 }, 11.6);
+
+      window.__timelines["calstate-export"] = tl;
+    </script>
+  </body>
+</html>
