@@ -18,7 +18,7 @@ Use the HyperFrames skills before editing:
 - `index.html`: single source of truth for the video.
 - `DESIGN.md`: visual identity and style constraints.
 - `assets/`: all local media used by `index.html`.
-- `renders/calstate-export-tutorial-with-music.mp4`: current rendered reference output.
+- `renders/`: local render output directory. Rendered MP4 files are reproducible and ignored by git by default.
 
 Do not reference files outside this project folder from `index.html`. If a new media file is needed, copy it into `assets/` first.
 
@@ -43,12 +43,22 @@ Do not reference files outside this project folder from `index.html`. If a new m
 
 ## Common Edit Patterns
 
+### Start A Campus Customization
+
+1. Read `README.md`, `CODEX.md`, and `DESIGN.md`.
+2. Confirm the requested campus name, logo file, primary color, and any copy changes.
+3. Copy any new logo, music, or icon file into `assets/`.
+4. Update paths, colors, labels, and `DESIGN.md`.
+5. Run `npm run check`.
+6. Render only after validation passes.
+
 ### Replace Branding
 
 1. Put new logo files in `assets/`.
 2. Update image `src` or CSS `mask` URLs in `index.html`.
 3. Update brand text labels like `ChatGPT EDU` only where the user requests it.
 4. Update `DESIGN.md` colors and notes.
+5. Replace both lowercase and uppercase hex variants when changing the main red, for example `#c91235`, `#C91235`, and any related CalState red values.
 
 ### Replace Icons
 
@@ -90,7 +100,7 @@ Commit only the self-contained project files. Do not commit:
 - `.debug-screens/`
 - `.waveform-cache/`
 - `snapshots/`
-- scratch renders besides the selected final MP4
+- rendered MP4 files unless the user explicitly asks to publish a render
 - parent directory files from `/Users/matt/Documents/Daily`
 
 If publishing, initialize or use a git repo from this project folder, not the parent Daily folder.
