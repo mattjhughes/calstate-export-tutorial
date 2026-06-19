@@ -1,48 +1,96 @@
-# CalState ChatGPT EDU Export Tutorial
+# CalState ChatGPT EDU Export Tutorial Video
 
-Self-contained HyperFrames source for a 44 second tutorial video that shows how to export data from a ChatGPT EDU workspace.
+This repository contains a customizable 44 second tutorial video that shows students how to export their data from a ChatGPT EDU workspace.
 
-The project recreates the UI in vector HTML/CSS. It does not depend on bitmap screenshots. All reusable media is in `assets/`.
+As the export feature rolls out to students across the California State University system, campuses may want a short, clear, engaging way to explain the process. This project gives administrators a ready-to-adapt video template instead of starting from scratch. The default version uses CSU red, a CSU opening mark, ChatGPT EDU interface mockups, simple cursor clicks, and concise lower-third instructions.
 
-## Contents
+The video is built with [HyperFrames](https://www.hyperframes.dev/), which means the source is editable HTML, CSS, SVG, and GSAP animation. It does not rely on screenshot bitmaps. A campus can update the logo, colors, wording, icons, music, and ending message while keeping the same export workflow.
 
-- `index.html` - HyperFrames composition source.
-- `assets/` - CSU logo, Font Awesome SVG icons, OpenAI mark, and the background MP3.
-- `DESIGN.md` - Visual style guide for the composition.
-- `CODEX.md` - Detailed instructions for Codex agents editing this project.
-- `renders/` - Local render output directory. Rendered videos are reproducible and are not committed by default.
-- `package.json` - Convenience commands for preview, validation, and rendering.
+## Who This Is For
 
-## Requirements
+This is meant for campus administrators, communications teams, IT teams, instructional technology staff, and AI program leads who need student-facing guidance for ChatGPT EDU data export.
+
+You do not need to be a video editor to customize it. The intended workflow is to use Codex with the HyperFrames plugin/skill installed, give Codex your campus branding details, and let Codex make the source edits, validate the layout, and render a new MP4.
+
+## What The Video Covers
+
+The current video walks through this student workflow:
+
+1. Open ChatGPT EDU settings.
+2. Go to Data controls.
+3. Choose Export data.
+4. Confirm the export request.
+5. Reauthenticate to verify the workspace identity.
+6. Confirm the final export prompt.
+7. Watch for email confirmation and allow time for processing.
+
+The opening explains why a student may need this: graduating, transferring, or otherwise moving on, while taking their ChatGPT data with them.
+
+## Repository Contents
+
+- `index.html` - The editable HyperFrames video composition.
+- `assets/` - Local logos, icons, OpenAI mark, and background music.
+- `DESIGN.md` - Visual style guide for the current CSU version.
+- `CODEX.md` - Instructions specifically for Codex or another coding agent editing this project.
+- `renders/` - Local output folder for rendered MP4 files. Rendered videos are not committed by default.
+- `package.json` - Convenience commands for previewing, checking, and rendering.
+
+## Customizing With Codex
+
+Recommended setup:
+
+1. Clone or download this repository.
+2. Open the folder in Codex.
+3. Make sure the HyperFrames plugin or HyperFrames skills are available in Codex.
+4. Add your campus logo, brand guide, colors, or replacement music to `assets/`.
+5. Ask Codex to read `README.md`, `CODEX.md`, and `DESIGN.md` before editing.
+6. Ask Codex to customize the video for your campus.
+7. Have Codex run the validation command.
+8. Have Codex render the final MP4.
+
+Example prompt to give Codex:
+
+```text
+Read README.md, CODEX.md, and DESIGN.md first. Customize this HyperFrames tutorial for [Campus Name]. Use assets/[logo filename] as the campus logo, change the accent color to #[hex color], update the visible campus/platform labels to [preferred label], keep the same export workflow, run npm run check, and render the final MP4.
+```
+
+If your campus has formal brand requirements, include the exact hex colors, logo rules, font preferences, and any required wording.
+
+## What You Can Change
+
+Common campus-level changes:
+
+- Replace the CSU logo with a campus logo.
+- Change CSU red to your campus primary color.
+- Update visible text such as `ChatGPT EDU`, lower-third instructions, or outro copy.
+- Swap the music track.
+- Change the final message.
+- Adjust wording for local support, help desk, or student communications language.
+
+The source is intentionally self-contained. Any new media should be placed in `assets/` so another person can clone the repo and still have everything needed.
+
+## Campus Branding Checklist
+
+Before asking Codex to customize the video, gather:
+
+- Campus name exactly as it should appear on screen.
+- Official logo file, preferably SVG or transparent PNG.
+- Primary accent color as a hex value.
+- Secondary colors, if required.
+- Preferred font guidance, if applicable.
+- Any accessibility, legal, privacy, or support wording that must appear.
+- Any preferred final message, such as a help desk link or campus AI program name.
+
+Most of the current red styling uses `#c91235` or `#C91235` in `index.html` and `DESIGN.md`. Ask Codex to replace both forms when changing the theme.
+
+## Local Requirements
 
 - Node.js 22 or newer.
 - FFmpeg available on `PATH`.
 - Chrome or the browser runtime used by HyperFrames.
-- Codex, Cursor, or another coding agent if you want guided customization.
+- Codex with the HyperFrames plugin/skills if you want guided editing.
 
 The commands use `npx --yes hyperframes@0.6.99`, so no local package install is required.
-
-## Customize With Codex
-
-This repo is intended to be cloned by another campus and handed to Codex for customization.
-
-Suggested workflow:
-
-1. Clone this repo.
-2. Add your campus logo, color references, and any replacement music to `assets/`.
-3. Open the project folder in Codex.
-4. Ask Codex to read `README.md`, `CODEX.md`, and `DESIGN.md` before editing.
-5. Ask for the campus-specific changes you need.
-6. Have Codex run `npm run check`.
-7. Render with `npm run render -- --output renders/<campus-name>-chatgpt-export.mp4`.
-
-Good starter prompt for Codex:
-
-```text
-Read README.md, CODEX.md, and DESIGN.md first. Customize this HyperFrames tutorial for [Campus Name]. Replace the CSU logo with assets/[logo filename], change the accent color to #[hex color], update visible campus/platform labels to [label], keep the same tutorial flow, run npm run check, and render the final MP4.
-```
-
-If the campus has strict brand rules, include the official brand guide or exact hex values in the prompt.
 
 ## Preview
 
@@ -50,7 +98,7 @@ If the campus has strict brand rules, include the official brand guide or exact 
 npm run dev
 ```
 
-Open the HyperFrames Studio URL printed by the command. If you are editing in Codex, prefer the Studio URL over opening `index.html` directly.
+Open the HyperFrames Studio URL printed by the command. If you are editing in Codex, use the Studio URL rather than opening `index.html` directly.
 
 ## Validate
 
@@ -69,39 +117,15 @@ The important check is that there are `0 error(s)` and `0 layout issues`.
 ## Render
 
 ```bash
-npm run render -- --output renders/calstate-export-tutorial-with-music.mp4
+npm run render -- --output renders/<campus-name>-chatgpt-export.mp4
 ```
 
-The composition runtime is 44 seconds. The background audio file in `assets/` is also about 44 seconds and is included with `data-volume="0.35"`.
+The default composition runtime is 44 seconds. The background audio file in `assets/` is also about 44 seconds and is included with `data-volume="0.35"`.
 
-## Common Customizations
+## Notes For Editors
 
-- Change institution branding: replace `assets/csu-the-california-state-university-logo-vector.svg`, update the red color variables in `index.html`, and revise `DESIGN.md`.
-- Change tutorial copy: edit lower-third `.instruction` text in `index.html`.
-- Change UI labels: edit the vector UI rows and dialog text in `index.html`.
-- Change background music: replace the MP3 in `assets/` and update the `<audio>` `src` if the filename changes.
-- Change the ending: edit `#outro-scene` text and the final timeline block near the bottom of `index.html`.
+- Safe to edit: text labels, lower-third instructions, logo paths, SVG icons, color values, background audio, outro text, and render filename.
+- Be careful with: GSAP timeline timings and cursor positions. If these change, run snapshots around the affected click.
+- Avoid: adding screenshot bitmaps, linking to files outside the repo, or storing campus-only assets outside `assets/`.
 
-## Campus Branding Checklist
-
-Provide these to Codex when customizing:
-
-- Campus name exactly as it should appear on screen.
-- Official logo file, preferably SVG or PNG with transparent background.
-- Primary accent color hex value.
-- Secondary colors, if required.
-- Preferred font guidance, if the campus has one.
-- Any required accessibility or legal wording.
-- Whether the final card should say something other than `That's It!` / `Thanks`.
-
-Most of the red styling currently uses `#c91235` or `#C91235` in `index.html` and `DESIGN.md`. Ask Codex to replace both forms when changing the theme.
-
-## What Is Safe To Edit
-
-- Safe: text labels, lower-third instructions, logo paths, SVG icons, color values, background audio, outro text, and render filename.
-- Be careful: GSAP timeline timings and cursor positions. If these change, run snapshots around the affected click.
-- Avoid: adding screenshot bitmaps, external file paths, or assets outside `assets/`.
-
-## Source Notes
-
-The original user-facing screenshots were used only as visual references. The final composition is recreated using HTML, CSS, SVG assets, and GSAP.
+The original screenshots were used only as visual references. The final composition is recreated using HTML, CSS, SVG assets, and GSAP.
